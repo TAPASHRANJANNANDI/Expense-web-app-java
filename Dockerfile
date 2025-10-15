@@ -10,7 +10,7 @@ WORKDIR /app
 
 # Copy source code from local to container
 
-COPY . /app
+COPY . .
 
 # Build application and skip test cases
 

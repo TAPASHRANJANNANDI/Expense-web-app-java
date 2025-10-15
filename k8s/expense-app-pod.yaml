@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: expense-app-pod
+spec:
+  containers:
+  - name: expense-app
+    image: tapashranjannandi/expense-java-app:latest
+    env: 
+      - name: SPRING_DATASOURCE_URL
+        value: "jdbc:mysql://10.104.198.53:3306/expenses_tracker?useSSL=false&serverTimezone=UTC"
+      - name: SPRING_DATASOURCE_USERNAME
+        value: "root"
+      - name: SPRING_DATASOURCE_PASSWORD
+        value: "admin"
+      - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+        value: "update"
+      - name: SPRING_JPA_SHOW_SQL
+        value: "true"
+    ports:
+    - containerPort: 8080
+

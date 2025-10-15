@@ -1,40 +1,47 @@
 version: "3.8"
+
 services:
+  java_app:
+    build:
+      context: .
+    container_name: "expensesapp"
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/expenses_tracker?allowPublicKeyRetrieval=true&useSSL=false"
+      SPRING_DATASOURCE_USERNAME: "root"
+      SPRING_DATASOURCE_PASSWORD: "Test@123"
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080 || exit 1"]
+      interval: 30s
+      timeout: 10s 
+      retries : 5 
+    networks:
+      - exp-app-net
+    depends_on: 
+      - mysql
+    restart: always
   mysql:
-    image: mysql:latest
+    image: mysql
     container_name: mysql
     environment:
-      MYSQL_ROOT_PASSWORD: Test@123
-      MYSQL_DATABASE: expenses_tracker
+      MYSQL_ROOT_PASSWORD: "Test@123"
+      MYSQL_DATABASE: "expenses_tracker"
+    ports:
+      - "3306:3306"
     volumes:
-      - ./mysql-data:/var/lib/mysql
+      - mysql-data:/var/lib/mysql
     networks:
-      - appbridge
+      - exp-app-net
     healthcheck:
-      test: ["CMD","mysqladmin","ping","-h","localhost","-uroot","-pTest@123"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pTest@123"]
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 30s
+      start_period: 60s
     restart: always
-
-  mainapp:
-    image: snehcreate/expensetracker_v3
-    container_name: Expensetracker
-    environment:
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/expenses_tracker?allowPublicKeyRetrieval=true&useSSL=false"
-      SPRING_DATASOURCE_PASSWORD: Test@123
-    ports:
-      - "8080:8080"
-    networks:
-      - appbridge
-    depends_on:
-      - mysql
-    restart: always
-
 networks:
-  appbridge:
-
-volumes:
+  exp-app-net:
+volumes: 
   mysql-data:
+
